@@ -1,5 +1,7 @@
 # policy-gateway-sdk
 
+[![CI](https://github.com/mueezahmed455/policy-gateway-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/mueezahmed455/policy-gateway-sdk/actions/workflows/ci.yml)
+
 Standalone, zero-dependency TypeScript SDK (Node v24 native type-stripping) for governing MCP tool calls with:
 
 - **Declarative policy engine** (`src/policy.ts`): ordered `allow` / `require_approval` / `deny` rules, deny-by-default, explicit deny always wins, linear-time `*` wildcard matching, required-scope checks, and minimal arg schema validation (`required`, `type`, `max`, `maxLength`).
