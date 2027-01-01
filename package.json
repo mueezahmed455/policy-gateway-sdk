@@ -1,0 +1,14 @@
+{
+  "name": "policy-gateway-sdk",
+  "version": "0.1.0",
+  "description": "Standalone MCP tool-call policy engine, approval state machine, HMAC-signed grants, and hash-chained decision log",
+  "type": "module",
+  "exports": "./src/gateway.ts",
+  "scripts": {
+    "test": "node --test",
+    "demo": "node src/demo.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
