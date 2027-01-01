@@ -7,6 +7,7 @@ export type ArgType = 'string' | 'number' | 'boolean' | 'object' | 'array';
 export interface ArgFieldRule {
   type: ArgType;
   required?: boolean;
+  min?: number;
   max?: number;
   maxLength?: number;
 }
@@ -137,6 +138,9 @@ export function validateArgs(args: unknown, schema: ArgSchema): string[] {
     if (!matchesType(value, rule.type)) {
       errors.push(`arg "${field}" must be of type ${rule.type}`);
       continue;
+    }
+    if (rule.type === 'number' && rule.min !== undefined && (value as number) < rule.min) {
+      errors.push(`arg "${field}" is below min ${rule.min}`);
     }
     if (rule.type === 'number' && rule.max !== undefined && (value as number) > rule.max) {
       errors.push(`arg "${field}" exceeds max ${rule.max}`);

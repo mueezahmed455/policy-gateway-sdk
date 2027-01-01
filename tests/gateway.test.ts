@@ -195,6 +195,57 @@ describe('policy engine', () => {
     assert.match(badObject.reason, /must be of type object/);
   });
 
+  it('enforces numeric min bound', () => {
+    const rules: PolicyRule[] = [
+      {
+        id: 'refund-min-1',
+        effect: 'allow',
+        tool: 'billing.refund',
+        resource: 'order:*',
+        argsSchema: { amount: { type: 'number', required: true, min: 1, max: 500 } },
+      },
+      {
+        id: 'credit-min-0',
+        effect: 'allow',
+        tool: 'billing.credit',
+        resource: 'order:*',
+        argsSchema: { amount: { type: 'number', required: true, min: 0 } },
+      },
+    ];
+    const negRefund = evaluatePolicy(
+      { callerId: 'c1', scopes: [], tool: 'billing.refund', resource: 'order:1', args: { amount: -10 } },
+      rules,
+    );
+    assert.equal(negRefund.decision, 'deny');
+    assert.match(negRefund.reason, /below min 1/);
+
+    const zeroRefund = evaluatePolicy(
+      { callerId: 'c1', scopes: [], tool: 'billing.refund', resource: 'order:1', args: { amount: 0 } },
+      rules,
+    );
+    assert.equal(zeroRefund.decision, 'deny');
+    assert.match(zeroRefund.reason, /below min 1/);
+
+    const minRefund = evaluatePolicy(
+      { callerId: 'c1', scopes: [], tool: 'billing.refund', resource: 'order:1', args: { amount: 1 } },
+      rules,
+    );
+    assert.equal(minRefund.decision, 'allow');
+
+    const negCredit = evaluatePolicy(
+      { callerId: 'c1', scopes: [], tool: 'billing.credit', resource: 'order:1', args: { amount: -1 } },
+      rules,
+    );
+    assert.equal(negCredit.decision, 'deny');
+    assert.match(negCredit.reason, /below min 0/);
+
+    const zeroCredit = evaluatePolicy(
+      { callerId: 'c1', scopes: [], tool: 'billing.credit', resource: 'order:1', args: { amount: 0 } },
+      rules,
+    );
+    assert.equal(zeroCredit.decision, 'allow');
+  });
+
   it('produces order-invariant canonical JSON and request fingerprints', () => {
     assert.equal(canonicalJson({ b: 1, a: { d: 2, c: 3 } }), canonicalJson({ a: { c: 3, d: 2 }, b: 1 }));
     const fp1 = fingerprintRequest({
